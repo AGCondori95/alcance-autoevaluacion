@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>Autoevaluación de consultorios</title>
+<meta name="claude:search" content="Autoevaluación gratuita de Alcance para consultorios odontológicos: seis preguntas sobre turnos, mensajes y presencia en Google, con un resultado y por dónde empezar.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Una columna: intro, una pregunta por pantalla, resultado. Colores provisorios: cambiar acá cuando esté la marca. */
+:root{--bg:#f3f7f7;--card:#fff;--fg:#14272c;--muted:#52696f;--line:#cfdede;--accent:#0f6e6a;--on:#fff;--soft:#dff0ee;--font:Inter,system-ui,sans-serif;--head:"Space Grotesk",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b1e;--card:#172529;--fg:#e8f2f2;--muted:#9db5b9;--line:#2d4449;--accent:#5cc9bf;--on:#08201e;--soft:#163c3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b1e;--card:#172529;--fg:#e8f2f2;--muted:#9db5b9;--line:#2d4449;--accent:#5cc9bf;--on:#08201e;--soft:#163c3a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:17px/1.55 var(--font)}
+main{max-width:34rem;margin:0 auto;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font:700 1.1rem var(--head);color:var(--accent);margin:0 0 24px}
+h1,h2{font-family:var(--head);line-height:1.2;text-wrap:balance;margin:0 0 12px}
+h1{font-size:1.9rem}h2{font-size:1.4rem}h2:focus{outline:none}
+p{margin:0 0 16px}.muted{color:var(--muted);font-size:.92rem}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:14px 16px}
+button:hover{border-color:var(--accent)}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.opts{display:grid;gap:10px;margin-bottom:16px}.opts button{text-align:left}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:6px 0 20px}.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.result{background:var(--soft);border-radius:12px;padding:18px;margin-bottom:20px}.result p{margin:0}
+ol{padding-left:1.2rem;margin:0 0 24px}li{margin-bottom:14px}li b{display:block}
+.link{background:none;border:0;padding:8px 0;color:var(--accent);text-decoration:underline}
+</style>
+<main>
+<p class="brand">Alcance</p>
+<div id="app"></div>
+</main>
+<script>
+// Número de WhatsApp con código de país, solo dígitos. Vacío = se muestra solo "Copiar mi resultado".
+const WHATSAPP = "";
+const Q = [
+ {q:"¿Cómo te piden turno hoy?",a:["Online, eligiendo día y horario","Por WhatsApp, con respuestas armadas","Por teléfono o WhatsApp, respondiendo a mano"],t:"Ordenar los turnos",d:"Ofrecé una forma de ver horarios libres y reservar sin esperar respuesta."},
+ {q:"¿Qué pasa con los mensajes que llegan fuera de horario?",a:["Reciben una respuesta automática que explica cómo pedir turno","Los contestamos al otro día","A veces quedan sin responder"],t:"Responder fuera de horario",d:"Configurá un mensaje de ausencia en WhatsApp Business que diga cuándo vas a contestar y cómo pedir turno."},
+ {q:"¿Les recordás el turno a los pacientes?",a:["Sí, con un recordatorio automático","Sí, a mano y cuando hay tiempo","No"],t:"Recordar los turnos",d:"Mandá un recordatorio el día anterior, con la opción de confirmar o cambiar."},
+ {q:"¿Sabés cuántos pacientes faltan sin avisar?",a:["Sí, lo registramos","Tengo una idea aproximada","No lo sé"],t:"Medir las ausencias",d:"Anotá durante un mes quién faltó sin avisar. Así sabés cuánto pesa el problema."},
+ {q:"¿Tu consultorio aparece en Google con horarios y teléfono?",a:["Sí, y está actualizado","Aparece, pero faltan datos o no sé si están al día","No aparece o no lo sé"],t:"Completar tu ficha de Google",d:"Revisá horarios, teléfono, dirección, fotos y el enlace para pedir turno."},
+ {q:"¿Tenés web que se vea bien en el celular?",a:["Sí, y se puede pedir turno desde ahí","Tengo web, pero no se ve bien o no permite pedir turno","No tengo web"],t:"Tener una web clara en el celular",d:"Una página con servicios, ubicación y un botón de turno a la vista."}
+];
+const app=document.getElementById("app"); let ans=[];
+function show(html){app.innerHTML=html;const h=app.querySelector("h2");if(h){h.tabIndex=-1;h.focus()}scrollTo(0,0)}
+function intro(){ans=[];app.innerHTML=`<h1>¿Tu consultorio está perdiendo pacientes?</h1><p>Respondé seis preguntas sobre turnos, mensajes y Google. Al final vas a ver por dónde conviene empezar.</p><p class="muted">Es gratis, no pide datos y tus respuestas no se guardan.</p><button class="primary" id="go">Empezar</button>`;document.getElementById("go").onclick=()=>ask(0)}
+function ask(i){const x=Q[i];show(`<p class="muted" style="margin:0">Pregunta ${i+1} de ${Q.length}</p><div class="bar"><i style="width:${(i+1)/Q.length*100}%"></i></div><h2>${x.q}</h2><div class="opts">${x.a.map((o,n)=>`<button data-n="${n}">${o}</button>`).join("")}</div><button class="link" id="back">Volver</button>`);
+ app.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.n;i+1<Q.length?ask(i+1):result()});
+ document.getElementById("back").onclick=()=>i?ask(i-1):intro()}
+function result(){
+ const pts=ans.reduce((s,v)=>s+v,0);
+ const bad=Q.map((x,i)=>({x,v:ans[i]})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
+ const [t,m]=pts<=3?["Tu consultorio está bien encaminado","Quedan pocos detalles para ajustar."]:pts<=7?["Hay puntos donde se te pueden escapar pacientes","Con algunos cambios concretos podés mejorar bastante."]:["Es probable que estés perdiendo pacientes","Conviene empezar por lo más simple de la lista."];
+ const text=`Hice la autoevaluación de Alcance. Resultado: ${t}.`+(bad.length?` Quiero mejorar: ${bad.map(o=>o.x.t.toLowerCase()).join(", ")}.`:"");
+ show(`<div class="result"><h2>${t}</h2><p>${m}</p></div>${bad.length?`<h2>Por dónde empezar</h2><ol>${bad.map(o=>`<li><b>${o.x.t}</b>${o.x.d}</li>`).join("")}</ol>`:`<p>Las seis respuestas fueron las mejores.</p>`}<p class="muted">Es una orientación según tus respuestas, no un diagnóstico de tu consultorio.</p><div class="opts">${WHATSAPP?`<a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener"><button class="primary" style="width:100%;text-align:center">Quiero que lo veamos por WhatsApp</button></a>`:""}<button id="copy">Copiar mi resultado</button></div><p class="muted" id="out" aria-live="polite"></p><button class="link" id="again">Hacerla de nuevo</button>`);
+ const out=document.getElementById("out");
+ document.getElementById("copy").onclick=()=>{const fail=()=>{out.textContent="No se pudo copiar. Seleccioná este texto: "+text};try{navigator.clipboard.writeText(text).then(()=>{out.textContent="Resultado copiado."},fail)}catch(e){fail()}};
+ document.getElementById("again").onclick=intro}
+intro();
+</script>
