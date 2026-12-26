@@ -24,6 +24,7 @@ button:hover{border-color:var(--accent)}button:focus-visible{outline:3px solid v
 .bar{height:6px;background:var(--line);border-radius:3px;margin:6px 0 20px}.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .result{background:var(--soft);border-radius:12px;padding:18px;margin-bottom:20px}.result p{margin:0}
 ol{padding-left:1.2rem;margin:0 0 24px}li{margin-bottom:14px}li b{display:block}
+.btn{display:block;text-decoration:none;border-radius:10px;padding:14px 16px;text-align:center}
 .link{background:none;border:0;padding:8px 0;color:var(--accent);text-decoration:underline}
 </style>
 <main>
@@ -31,8 +32,8 @@ ol{padding-left:1.2rem;margin:0 0 24px}li{margin-bottom:14px}li b{display:block}
 <div id="app"></div>
 </main>
 <script>
-// Número de WhatsApp con código de país, solo dígitos. Vacío = se muestra solo "Copiar mi resultado".
-const WHATSAPP = "";
+// Usuario de Instagram de Alcance: el botón copia el resultado y abre el chat.
+const INSTAGRAM = "somosalcance.web";
 const Q = [
  {q:"¿Cómo te piden turno hoy?",a:["Online, eligiendo día y horario","Por WhatsApp, con respuestas armadas","Por teléfono o WhatsApp, respondiendo a mano"],t:"Ordenar los turnos",d:"Ofrecé una forma de ver horarios libres y reservar sin esperar respuesta."},
  {q:"¿Qué pasa con los mensajes que llegan fuera de horario?",a:["Reciben una respuesta automática que explica cómo pedir turno","Los contestamos al otro día","A veces quedan sin responder"],t:"Responder fuera de horario",d:"Configurá un mensaje de ausencia en WhatsApp Business que diga cuándo vas a contestar y cómo pedir turno."},
@@ -52,9 +53,10 @@ function result(){
  const bad=Q.map((x,i)=>({x,v:ans[i]})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
  const [t,m]=pts<=3?["Tu consultorio está bien encaminado","Quedan pocos detalles para ajustar."]:pts<=7?["Hay puntos donde se te pueden escapar pacientes","Con algunos cambios concretos podés mejorar bastante."]:["Es probable que estés perdiendo pacientes","Conviene empezar por lo más simple de la lista."];
  const text=`Hice la autoevaluación de Alcance. Resultado: ${t}.`+(bad.length?` Quiero mejorar: ${bad.map(o=>o.x.t.toLowerCase()).join(", ")}.`:"");
- show(`<div class="result"><h2>${t}</h2><p>${m}</p></div>${bad.length?`<h2>Por dónde empezar</h2><ol>${bad.map(o=>`<li><b>${o.x.t}</b>${o.x.d}</li>`).join("")}</ol>`:`<p>Las seis respuestas fueron las mejores.</p>`}<p class="muted">Es una orientación según tus respuestas, no un diagnóstico de tu consultorio.</p><div class="opts">${WHATSAPP?`<a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener"><button class="primary" style="width:100%;text-align:center">Quiero que lo veamos por WhatsApp</button></a>`:""}<button id="copy">Copiar mi resultado</button></div><p class="muted" id="out" aria-live="polite"></p><button class="link" id="again">Hacerla de nuevo</button>`);
+ show(`<div class="result"><h2>${t}</h2><p>${m}</p></div>${bad.length?`<h2>Por dónde empezar</h2><ol>${bad.map(o=>`<li><b>${o.x.t}</b>${o.x.d}</li>`).join("")}</ol>`:`<p>Las seis respuestas fueron las mejores.</p>`}<p class="muted">Es una orientación según tus respuestas, no un diagnóstico de tu consultorio.</p><p>Para que lo veamos juntos, tocá el botón y pegá tu resultado en el chat.</p><div class="opts"><a id="ig" class="btn primary" href="https://ig.me/m/${INSTAGRAM}" target="_blank" rel="noopener">Copiar resultado y escribir por Instagram</a><button id="copy">Solo copiar mi resultado</button></div><p class="muted" id="out" aria-live="polite"></p><button class="link" id="again">Hacerla de nuevo</button>`);
  const out=document.getElementById("out");
- document.getElementById("copy").onclick=()=>{const fail=()=>{out.textContent="No se pudo copiar. Seleccioná este texto: "+text};try{navigator.clipboard.writeText(text).then(()=>{out.textContent="Resultado copiado."},fail)}catch(e){fail()}};
+ const copy=()=>{const fail=()=>{out.textContent="No se pudo copiar. Seleccioná este texto: "+text};try{navigator.clipboard.writeText(text).then(()=>{out.textContent="Resultado copiado."},fail)}catch(e){fail()}};
+ document.getElementById("copy").onclick=copy;document.getElementById("ig").onclick=copy;
  document.getElementById("again").onclick=intro}
 intro();
 </script>
